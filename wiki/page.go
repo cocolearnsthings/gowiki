@@ -4,6 +4,8 @@ import (
 	"os"
 )
 
+const dataDir = "data/"
+
 type Page struct {
 	Title string
 	Body  []byte
@@ -20,15 +22,19 @@ type Page struct {
 // methods with pointer receivers take either a value or a pointer as the receiver when they are called
 // all methods on a given type should have either value or pointer receivers, but not a mixture of both.
 func (p *Page) Save() error {
-	filename := p.Title + ".txt"
+	filename := fileName(p.Title)
 	return os.WriteFile(filename, p.Body, 0600)
 }
 
 func LoadPage(title string) (*Page, error) {
-	filename := title + ".txt"
+	filename := fileName(title)
 	body, err := os.ReadFile(filename)
 	if err != nil {
 		return nil, err
 	}
 	return &Page{Title: title, Body: body}, nil
+}
+
+func fileName(title string) string {
+	return dataDir + "/" + title + ".txt"
 }
