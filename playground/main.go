@@ -1,8 +1,8 @@
 package main
 
 import (
-	"gowiki/web"
-	"gowiki/wiki"
+	"playground/web"
+	"playground/wiki"
 	"log"
 	"net/http"
 	"regexp"

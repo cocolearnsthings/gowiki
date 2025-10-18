@@ -1,0 +1,23 @@
+# Enforce LF line endings for text files across platforms
+# This makes Git normalize text files to LF in the repository and working tree
+* text=auto eol=lf
+
+# Explicitly ensure common source and docs use LF
+*.go text eol=lf
+*.mod text eol=lf
+*.sum text eol=lf
+*.md text eol=lf
+*.txt text eol=lf
+*.html text eol=lf
+*.sh text eol=lf
+
+# Treat common binary files as binary
+*.exe binary
+*.dll binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+
+# If you have specific generated binaries put them as binary as well
+/playground/gowiki.exe binary

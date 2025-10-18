@@ -1,10 +1,14 @@
 package wiki
 
 import (
+	"log"
 	"os"
+	"path/filepath"
 )
 
-const dataDir = "data/"
+// dataDir is determined at runtime so it can be set relative to a root
+// directory. It can be overridden with the DATA_DIR environment variable.
+var dataDir string
 
 type Page struct {
 	Title string
@@ -12,6 +16,17 @@ type Page struct {
 	// byte is alias for uint8, [] is a slice, which 'describes a section of an array' but works similar to a dynamic array of an existing array (usually arrays have fixed size)
 	// changing elements of a slice will modify the underlying array
 	// appending or copying a slice will create a new underlying array
+}
+
+func init() {
+	// Only allow DATA_DIR environment variable to set where pages are stored.
+	// This keeps behavior explicit and configurable by the caller.
+	root := os.Getenv("ROOT_DIR")
+	if root == "" {
+		log.Fatalf("DATA_DIR environment variable must be set")
+	}
+
+	dataDir = filepath.Join(root, "data")
 }
 
 // this is a method. A method is a function with a special receiver argument.
@@ -36,5 +51,5 @@ func LoadPage(title string) (*Page, error) {
 }
 
 func fileName(title string) string {
-	return dataDir + "/" + title + ".txt"
+	return filepath.Join(dataDir, title+".txt")
 }
