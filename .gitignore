@@ -9,7 +9,6 @@
 *.out
 
 # IDE/editor files
-.vscode/
 .idea/
 *.swp
 
@@ -26,3 +25,6 @@ Thumbs.db
 
 # Dummy data files
 data/
+
+# compiled
+*/bin/

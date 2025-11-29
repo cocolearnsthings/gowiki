@@ -1,0 +1,34 @@
+// Devcontainer for a project with a Vite + TypeScript frontend and a Go backend.
+// This uses a custom Dockerfile (below) that starts from the TypeScript Node image
+// and installs Go. It also enables pnpm via corepack.
+{
+    "name": "Vite (TypeScript) + Go",
+    "dockerComposeFile": "docker-compose.yml",
+    "service": "backend",
+    "workspaceFolder": "/workspace",
+    "runServices": [
+        "web",
+        "backend"
+    ],
+    "forwardPorts": [
+        5173,
+        8080
+    ],
+    "customizations": {
+        "vscode": {
+            "settings": {
+                "terminal.integrated.defaultProfile.linux": "zsh",
+                "go.useLanguageServer": true,
+                "npm.packageManager": "pnpm"
+            },
+            "extensions": [
+                "golang.go",
+                "ms-vscode.vscode-typescript-next",
+                "esbenp.prettier-vscode",
+                "dbaeumer.vscode-eslint",
+                "eamodio.gitlens"
+            ]
+        }
+    },
+    "remoteUser": "root"
+}

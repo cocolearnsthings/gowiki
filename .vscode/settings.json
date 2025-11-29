@@ -1,0 +1,6 @@
+{
+    "peacock.color": "#609ab3",
+    "npm.packageManager": "pnpm",
+    "editor.formatOnSave": true,
+    "files.eol": "\n"
+}

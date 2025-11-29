@@ -1,0 +1,27 @@
+version: "3.8"
+services:
+  web:
+    build:
+      context: ..
+      dockerfile: .devcontainer/Dockerfile-web
+    container_name: react-frontend
+    user: node
+    volumes:
+      - ..:/workspace:cached
+      - ${HOME}/.local/share/pnpm:/home/node/.local/share/pnpm:cached
+    ports:
+      - "5173:5173"
+    # Overrides default command so things don't shut down after the process ends.
+    command: sleep infinity
+
+  backend:
+    build:
+      context: ..
+      dockerfile: .devcontainer/Dockerfile-backend
+    container_name: go-backend
+    ports:
+      - "8080:8080"
+    volumes:
+      - ..:/workspace:cached
+    # Overrides default command so things don't shut down after the process ends.
+    command: sleep infinity
