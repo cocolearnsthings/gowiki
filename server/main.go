@@ -1,49 +1,73 @@
 package main
 
 import (
-	"bufio"
+	"bytes"
+	"context"
+	"encoding/json"
 	"fmt"
-	"io"
 	"log"
-	"net"
+	"net/http"
+	"os"
+	"server/api"
 	"server/logging"
-	"strings"
+	"time"
 )
 
-func echoUpper(w io.Writer, r io.Reader) {
-	scanner := bufio.NewScanner(r)
-	for scanner.Scan() {
-		line := scanner.Text()
-		fmt.Fprintf(w, "%s\n", strings.ToUpper(line))
+type RetryConfig struct {
+	MaxAttempts int
+	Delay       time.Duration
+}
+
+// WithRetry wraps an HTTP request function with retry logic
+func WithRetry(config RetryConfig, fn func() (*http.Response, error)) (*http.Response, error) {
+	var resp *http.Response
+	var err error
+
+	for attempt := 1; attempt <= config.MaxAttempts; attempt++ {
+		resp, err = fn()
+		if err == nil {
+			return resp, nil
+		}
+
+		if attempt < config.MaxAttempts {
+			time.Sleep(config.Delay)
+		}
 	}
-	if err := scanner.Err(); err != nil {
-		log.Printf("error: %s", err)
-	}
+
+	return nil, fmt.Errorf("failed after %d attempts: %w", config.MaxAttempts, err)
 }
 
 func main() {
 	logging.Setuplog("server")
-	port := 8080
 
-	// ListenTCP creates a TCP listener accepting connections on the given address.
-	// TCPAddr represents the address of a TCP end point; it has an IP, Port, and Zone, all of which are optional.
-	// Zone only matters for IPv6; we'll ignore it for now.
-	// If we omit the IP, it means we are listening on all available IP addresses; if we omit the Port, it means we are listening on a random port.
-	// We want to listen on a port specified by the user on the command-line.
-	// see https://golang.org/pkg/net/#ListenTCP and https://golang.org/pkg/net/#Dial for details.
-	listener, err := net.ListenTCP("tcp", &net.TCPAddr{Port: port})
+	retryConfig := RetryConfig{
+		MaxAttempts: 10,
+		Delay:       50 * time.Millisecond,
+	}
+
+	serverConfig := api.ServrConfig{
+		Port:    8080,
+		Address: "localhost",
+	}
+	apiServer := &api.ApiServer{}
+	go apiServer.StartServing(serverConfig)
+
+	// test the upload endpoint with dummy data for the upload API
+	data := api.UploadRequest{
+		Filename:     "test.txt",
+		Size:         1024,
+		ContentType:  "text/plain",
+		Continuation: "",
+	}
+	jsonData, err := json.Marshal(data)
+	resp, err := WithRetry(retryConfig, func() (*http.Response, error) {
+		req, _ := http.NewRequestWithContext(context.TODO(), "POST", "http://localhost:8080/upload", bytes.NewReader(jsonData))
+		return new(http.Client).Do(req)
+	})
 	if err != nil {
-		panic(err)
+		log.Fatalf("error making request: %s", err)
 	}
-	defer listener.Close() // close the listener when we exit main()
-	log.Printf("listening at localhost: %s", listener.Addr())
-	for { // loop forever, accepting connections one at a time
 
-		// Accept() blocks until a connection is made, then returns a Conn representing the connection.
-		conn, err := listener.Accept()
-		if err != nil {
-			panic(err)
-		}
-		go echoUpper(conn, conn) // spawn a goroutine to handle the connection
-	}
+	defer resp.Body.Close()
+	resp.Write(os.Stdout)
 }
